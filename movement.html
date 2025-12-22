@@ -26,7 +26,7 @@ footer{text-align:center;padding:1rem;color:#b0b8d1;font-size:.9rem;}
 <script>
 const container=document.getElementById("tokenContainer");const searchBtn=document.getElementById("searchBtn");const searchInput=document.getElementById("searchInput");
 const defaultTokens=["node","zkj","nuwa"];
-async function fetchTokenData(id){try{const res=await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=node,nuwa,zkj}`);const data=await res.json();return data[0];}catch(e){console.error("Error fetching:",e);return null;}}
+async function fetchTokenData(id){try{const res=await fetch(`https://api.coingecko.com/api/v3/coins/markets}`);const data=await res.json();return data[0];}catch(e){console.error("Error fetching:",e);return null;}}
 function getIndicator(change){if(change>5)return{arrow:"↑",color:"#00ff9d"};if(change<-5)return{arrow:"↓",color:"#ff4d4d"};if(change>0)return{arrow:"↗",color:"#3498db"};return{arrow:"→",color:"#b0b8d1"};}
 function renderCard(t){if(!t)return;const change=t.price_change_percentage_24h?.toFixed(2)||0;const {arrow,color}=getIndicator(change);const card=document.createElement("div");card.className="card";card.innerHTML=`<div class="token-name">${t.name} (${t.symbol.toUpperCase()})</div><div class="price">$${t.current_price.toLocaleString()}</div><div class="change" style="color:${color}"><span class="arrow">${arrow}</span><span>${change}%</span></div><div>Market Cap: $${t.market_cap.toLocaleString()}</div><div>Volume: $${t.total_volume.toLocaleString()}</div>`;container.appendChild(card);}
 async function loadTokens(list){container.innerHTML="";for(const token of list){const data=await fetchTokenData(token);renderCard(data);}}
