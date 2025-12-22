@@ -1,35 +1,154 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>MovementMarket</title><style>
-body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#0b132b,#1c2541);color:#fff;overflow-x:hidden;}
-header{padding:1.2rem;text-align:left;font-size:1.6rem;font-weight:600;color:#fff;position:relative;}
-#movementLogo{position:fixed;top:1rem;right:1.5rem;font-size:1.4rem;font-weight:bold;background:linear-gradient(90deg,#ffd700,#fff5b7,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s infinite linear;text-shadow:0 1px 1px #b8860b,0 2px 2px #8b7500,0 3px 3px #5c4500;}
-@keyframes shine{0%{filter:brightness(1);}50%{filter:brightness(1.6);}100%{filter:brightness(1);}}
-.search-bar{display:flex;justify-content:center;margin:1rem auto;gap:.5rem;max-width:400px;}
-.search-bar input{flex:1;padding:.6rem;border:none;border-radius:4px;outline:none;font-size:1rem;}
-.search-bar button{padding:.6rem 1rem;background:#00aaff;color:#fff;border:none;border-radius:4px;cursor:pointer;transition:.3s;}
-.search-bar button:hover{background:#0088cc;}
-.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;padding:1rem;}
-.card{background:rgba(255,255,255,0.06);border-radius:10px;padding:1rem;box-shadow:0 0 8px rgba(0,0,0,0.4);transition:transform .3s,box-shadow .3s;}
-.card:hover{transform:translateY(-4px);box-shadow:0 0 12px rgba(0,0,0,0.6);}
-.token-name{font-size:1.2rem;font-weight:600;margin-bottom:.3rem;}
-.price{font-size:1.5rem;font-weight:700;margin:.5rem 0;}
-.change{font-size:1rem;display:flex;align-items:center;gap:.3rem;}
-.arrow{font-weight:bold;}
-footer{text-align:center;padding:1rem;color:#b0b8d1;font-size:.9rem;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-.card{animation:fadeIn .6s ease;}
-</style></head><body>
-<header>MovementMarket</header>
-<div id="movementLogo">✧Movement✧</div>
-<div class="search-bar"><input type="text" id="searchInput" placeholder="Search token"><button id="searchBtn">Search</button></div>
-<div class="container" id="tokenContainer"></div>
-<footer>Powered by CoinGecko API</footer>
-<script>
-const container=document.getElementById("tokenContainer");const searchBtn=document.getElementById("searchBtn");const searchInput=document.getElementById("searchInput");
-const defaultTokens=["node","zkj","nuwa"];
-async function fetchTokenData(id){try{const res=await fetch(`https://api.coingecko.com/api/v3/coins/markets}`);const data=await res.json();return data[0];}catch(e){console.error("Error fetching:",e);return null;}}
-function getIndicator(change){if(change>5)return{arrow:"↑",color:"#00ff9d"};if(change<-5)return{arrow:"↓",color:"#ff4d4d"};if(change>0)return{arrow:"↗",color:"#3498db"};return{arrow:"→",color:"#b0b8d1"};}
-function renderCard(t){if(!t)return;const change=t.price_change_percentage_24h?.toFixed(2)||0;const {arrow,color}=getIndicator(change);const card=document.createElement("div");card.className="card";card.innerHTML=`<div class="token-name">${t.name} (${t.symbol.toUpperCase()})</div><div class="price">$${t.current_price.toLocaleString()}</div><div class="change" style="color:${color}"><span class="arrow">${arrow}</span><span>${change}%</span></div><div>Market Cap: $${t.market_cap.toLocaleString()}</div><div>Volume: $${t.total_volume.toLocaleString()}</div>`;container.appendChild(card);}
-async function loadTokens(list){container.innerHTML="";for(const token of list){const data=await fetchTokenData(token);renderCard(data);}}
-searchBtn.addEventListener("click",()=>{const q=searchInput.value.trim().toLowerCase();if(q)loadTokens([q]);});
-loadTokens(defaultTokens);setInterval(()=>loadTokens(defaultTokens),30000);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>MovementMarket</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#0b132b,#1c2541);color:#fff;overflow-x:hidden;}
+    header{padding:1.2rem;text-align:left;font-size:1.6rem;font-weight:600;color:#fff;position:relative;}
+    #movementLogo{position:fixed;top:1rem;right:1.5rem;font-size:1.4rem;font-weight:bold;background:linear-gradient(90deg,#ffd700,#fff5b7,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s infinite linear;text-shadow:0 1px 1px #b8860b,0 2px 2px #8b7500,0 3px 3px #5c4500;}
+    @keyframes shine{0%{filter:brightness(1);}50%{filter:brightness(1.6);}100%{filter:brightness(1);}}
+    .search-bar{display:flex;justify-content:center;margin:1rem auto;gap:.5rem;max-width:400px;}
+    .search-bar input{flex:1;padding:.6rem;border:none;border-radius:4px;outline:none;font-size:1rem;}
+    .search-bar button{padding:.6rem 1rem;background:#00aaff;color:#fff;border:none;border-radius:4px;cursor:pointer;transition:.3s;}
+    .search-bar button:hover{background:#0088cc;}
+    .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;padding:1rem;}
+    .card{background:rgba(255,255,255,0.06);border-radius:10px;padding:1rem;box-shadow:0 0 8px rgba(0,0,0,0.4);transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column;}
+    .card:hover{transform:translateY(-4px);box-shadow:0 0 12px rgba(0,0,0,0.6);}
+    .token-header{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem;}
+    .token-icon{width:48px;height:48px;border-radius:50%;}
+    .token-name{font-size:1.2rem;font-weight:600;}
+    .price{font-size:1.5rem;font-weight:700;margin:.5rem 0;}
+    .change{font-size:1rem;display:flex;align-items:center;gap:.3rem;}
+    .arrow{font-weight:bold;}
+    footer{text-align:center;padding:1rem;color:#b0b8d1;font-size:.9rem;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    .card{animation:fadeIn .6s ease;}
+    .loading{text-align:center;padding:2rem;font-size:1.2rem;}
+  </style>
+</head>
+<body>
+  <header>MovementMarket</header>
+  <div id="movementLogo">✧Movement✧</div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search token by name or symbol">
+    <button id="searchBtn">Search</button>
+  </div>
+  <div class="container" id="tokenContainer"></div>
+  <footer>Powered by CoinGecko API</footer>
+
+  <script>
+    const container = document.getElementById("tokenContainer");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    // Default tokens related to Movement ecosystem (using correct CoinGecko IDs)
+    // "movement" = Movement (MOVE), "polyhedra-network" = ZKJ (Polyhedra Network), added bitcoin & ethereum as examples
+    const defaultTokens = ["movement", "polyhedra-network", "bitcoin", "ethereum"];
+
+    async function fetchTokensData(ids = []) {
+      try {
+        let url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=false";
+        if (ids.length > 0) {
+          url += `&ids=${ids.join(",")}`;
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("API error");
+        return await res.json();
+      } catch (e) {
+        console.error("Error fetching data:", e);
+        container.innerHTML = `<div class="loading">Error loading data. Please try again later.</div>`;
+        return [];
+      }
+    }
+
+    async function searchCoinGecko(query) {
+      try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data.coins.slice(0, 10).map(coin => coin.id); // Top 10 matching coin IDs
+      } catch (e) {
+        console.error("Search error:", e);
+        return [];
+      }
+    }
+
+    function getIndicator(change) {
+      if (change > 5) return { arrow: "↑", color: "#00ff9d" };
+      if (change < -5) return { arrow: "↓", color: "#ff4d4d" };
+      if (change > 0) return { arrow: "↗", color: "#3498db" };
+      return { arrow: "→", color: "#b0b8d1" };
+    }
+
+    function renderCard(t) {
+      if (!t) return;
+      const change = (t.price_change_percentage_24h || 0).toFixed(2);
+      const { arrow, color } = getIndicator(change);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="token-header">
+          <img src="${t.image}" alt="${t.name} icon" class="token-icon" onerror="this.src='https://via.placeholder.com/48?text=?';">
+          <div class="token-name">${t.name} (${t.symbol.toUpperCase()})</div>
+        </div>
+        <div class="price">$${t.current_price?.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 8}) || 'N/A'}</div>
+        <div class="change" style="color:${color}"><span class="arrow">${arrow}</span><span>${change}% (24h)</span></div>
+        <div>Market Cap: $${t.market_cap?.toLocaleString() || 'N/A'}</div>
+        <div>Volume (24h): $${t.total_volume?.toLocaleString() || 'N/A'}</div>
+      `;
+      container.appendChild(card);
+    }
+
+    async function loadTokens(ids = defaultTokens) {
+      container.innerHTML = '<div class="loading">Loading...</div>';
+      const data = await fetchTokensData(ids);
+      container.innerHTML = "";
+      if (data.length === 0) {
+        container.innerHTML = '<div class="loading">No tokens found.</div>';
+      } else {
+        data.forEach(renderCard);
+      }
+    }
+
+    searchBtn.addEventListener("click", async () => {
+      const query = searchInput.value.trim();
+      if (query) {
+        container.innerHTML = '<div class="loading">Searching...</div>';
+        const matchingIds = await searchCoinGecko(query);
+        if (matchingIds.length > 0) {
+          loadTokens(matchingIds);
+        } else {
+          container.innerHTML = '<div class="loading">No results found.</div>';
+        }
+      } else {
+        loadTokens(); // Back to default
+      }
+    });
+
+    // Allow pressing Enter in search input
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") searchBtn.click();
+    });
+
+    // Initial load
+    loadTokens(defaultTokens);
+
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+      const currentIds = Array.from(container.querySelectorAll(".card")).map(card => {
+        // Extract ID from image src or fallback to default
+        const img = card.querySelector(".token-icon");
+        return img ? img.src.split("/coins/images/")[1]?.split("/")[0] : null;
+      }).filter(Boolean);
+      if (currentIds.length === 0) {
+        loadTokens(defaultTokens);
+      } else {
+        // Refresh current view (approximate)
+        loadTokens();
+      }
+    }, 30000);
+  </script>
+</body>
+  </html>
